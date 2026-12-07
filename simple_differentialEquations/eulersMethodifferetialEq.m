@@ -42,18 +42,45 @@ function MatEulersDt=EulersMethod(Trow,timeRow,Dt)
 end
 hold on;
 DtRow=[0.5,2,4];
-exactEq=nan(20,3);
-for i=1:numel(DtRow)
-   exactEq(1,i)=15;
-   timeRow(1)=0;
-   for j=2:numel(Trow)
-       exactEq(j,i)=20-5*exp(-0.2*timeRow(j));
-       timeRow(j)=timeRow(j-1)+DtRow(i);
-   end
-   plot(timeRow,exactEq, 'r-', 'LineWidth',2);
-end
+% exactEq=nan(20,3);
+% for i=1:numel(DtRow)
+%    exactEq(1,i)=15;
+%    timeRow(1)=0;
+%    for j=2:numel(Trow)
+%        exactEq(j,i)=20-5*exp(-0.2*timeRow(j));
+%        timeRow(j)=timeRow(j-1)+DtRow(i);
+%    end
+%    plot(timeRow,exactEq, 'r-', 'LineWidth',2);
+% end
+tExact = 0:0.01:40;
+TExact = 20 - 5*exp(-0.2*tExact);
+plot(tExact, TExact, 'r-', 'LineWidth', 2, 'DisplayName', 'Exact');
 xlabel("time t");
 ylabel("Temperature T");
 xlabel("time t");
 ylabel("Temperature T");   
 ylim([0,30]);
+
+figure;
+hold on;
+colorsDt = lines(numel(DtRow));
+for i=1:numel(DtRow)
+   TEuler=nan(20,1);
+   tEuler=zeros(20,1);
+   TEuler(1)=15;
+   tEuler(1)=0;
+   rateofChange=0.2*(20-TEuler(1));
+   for j=2:20
+       TEuler(j)=TEuler(j-1)+rateofChange*DtRow(i);
+       tEuler(j)=tEuler(j-1)+DtRow(i);
+       rateofChange=0.2*(20-TEuler(j));
+   end
+   plot(tEuler,TEuler,'-o','Color',colorsDt(i,:),'LineWidth',1.5, ...
+       'DisplayName',sprintf('Euler Dt=%.1f',DtRow(i)));
+end
+
+xlabel("time t");
+ylabel("Temperature T");
+xlim([0,40]);
+ylim([14,21]);
+legend('Location','southeast');
